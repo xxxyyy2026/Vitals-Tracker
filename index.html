@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vitals – Poshan Bandhab</title>
+<style>
+:root{--bg:#f3f6f1;--panel:#fff;--ink:#18261d;--mute:#5b6b60;--green:#2f6b45;--on-green:#fff;--line:#d5ddd3;--warn:#a4452c;--second:#b86f1c;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a14;--panel:#17241b;--ink:#e6efe7;--mute:#9db0a2;--green:#7cc79a;--on-green:#0f1d15;--line:#2b3d31;--warn:#f0907a;--second:#e2a85a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101a14;--panel:#17241b;--ink:#e6efe7;--mute:#9db0a2;--green:#7cc79a;--on-green:#0f1d15;--line:#2b3d31;--warn:#f0907a;--second:#e2a85a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font:600 1.8rem/1.2 Georgia,"Times New Roman",serif;margin:0 0 4px}
+h2{font:600 1.15rem/1.3 Georgia,serif;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 20px;max-width:60ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:block}
+.card:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.card[aria-pressed="true"]{border:2px solid var(--green);padding:11px}
+.card .l{color:var(--mute);font-size:.85rem}
+.card .v{font:600 1.5rem/1.2 Georgia,serif;margin-top:2px}
+.card .u{font:400 .8rem system-ui,sans-serif;color:var(--mute)}
+.card .t{color:var(--mute);font-size:.78rem;margin-top:2px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+button.primary{font:inherit;font-weight:600;background:var(--green);color:var(--on-green);border:0;border-radius:8px;padding:10px 14px;cursor:pointer}
+.err{color:var(--warn);min-height:1.4em;margin:10px 0 0;font-size:.9rem}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--mute);font:11px system-ui,sans-serif}
+.legend{display:flex;gap:16px;font-size:.85rem;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.empty{color:var(--mute);padding:20px 0;text-align:center}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.list .m{color:var(--mute);font-size:.85rem}
+.del{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:.85rem}
+.note{color:var(--mute);font-size:.85rem;margin-top:8px}
+.liverow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.big{font:600 2.6rem/1 Georgia,serif}
+.big .u{font:400 .9rem system-ui,sans-serif;color:var(--mute)}
+.liverow .del{margin-left:6px}
+.advice{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.advice h3{font:600 1rem/1.3 Georgia,serif;margin:0 0 6px}
+.advice p{margin:6px 0}
+.advice .lvl{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>My vitals</h1>
+<p class="sub">Log your readings and watch the trend next to your meal plans. For information only, not medical advice.</p>
+
+<section class="panel" aria-label="Live heart rate">
+<h2>Live readings</h2>
+<div class="liverow">
+<div class="big"><span id="bpm">–</span> <span class="u">bpm</span></div>
+<div>
+<button class="primary" id="conn" type="button">Connect heart-rate strap</button>
+<button class="del" id="disc" type="button" hidden>Disconnect</button>
+<button class="del" id="savelive" type="button">Save this reading</button>
+</div>
+</div>
+<div class="liverow" style="margin-top:14px">
+<div class="big"><span id="spo">–</span> <span class="u">% SpO2</span></div>
+<div class="big"><span id="tmp">–</span> <span class="u">°C skin</span></div>
+</div>
+<div style="margin-top:14px">
+<button class="primary" id="econn" type="button">Connect Poshan device (Bluetooth)</button>
+<button class="del" id="uconn" type="button">Connect by USB</button>
+<button class="del" id="esave" type="button">Save all readings</button>
+</div>
+<p class="note">Skin temperature reads lower than true body temperature, and SpO2 here is a rough estimate. For information only, not medical advice.</p>
+<p class="note" id="bst" role="status">Works in Chrome or Edge. Connect your Poshan device, or a Bluetooth heart-rate strap.</p>
+</section>
+
+<section class="cards" id="cards" aria-label="Latest readings"></section>
+
+<section class="panel">
+<h2>Add a reading</h2>
+<form id="f">
+<div><label for="type">Vital</label><select id="type"></select></div>
+<div><label for="v1" id="l1">Value</label><input id="v1" type="number" step="any" inputmode="decimal" required></div>
+<div id="w2" hidden><label for="v2">Diastolic (lower)</label><input id="v2" type="number" step="any" inputmode="decimal"></div>
+<div><label for="when">Date and time</label><input id="when" type="datetime-local" required></div>
+<div><button class="primary" type="submit">Save reading</button></div>
+</form>
+<p class="err" id="err" role="alert"></p>
+</section>
+
+<section class="panel">
+<h2 id="ct">Trend</h2>
+<div id="chartbox"></div>
+<div id="advice" class="advice"></div>
+</section>
+
+<section class="panel">
+<h2>History</h2>
+<ul class="list" id="hist"></ul>
+<p class="note">Saved only in this browser on this device. Clearing browser data removes it.</p>
+</section>
+</main>
+
+<script>
+(function(){
+var T={
+hr:{n:'Heart rate',u:'bpm',lo:20,hi:250},
+bp:{n:'Blood pressure',u:'mmHg',dual:1,lo:50,hi:260,lo2:30,hi2:160},
+glu:{n:'Blood glucose',u:'mg/dL',lo:20,hi:700},
+wt:{n:'Weight',u:'kg',lo:2,hi:400},
+spo2:{n:'Oxygen (SpO2)',u:'%',lo:50,hi:100},
+temp:{n:'Temperature',u:'°C',lo:30,hi:45}
+};
+var KEY='poshan_vitals_v1',data=[],sel='hr';
+try{var s=localStorage.getItem(KEY);if(s)data=JSON.parse(s)||[]}catch(e){data=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function fmt(r){return T[r.type].dual?r.v1+'/'+r.v2:String(r.v1)}
+function when(t){return new Date(t).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function nowLocal(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+
+var typeSel=$('type');
+Object.keys(T).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=T[k].n;typeSel.appendChild(o)});
+$('when').value=nowLocal();
+
+function syncForm(){
+var t=T[typeSel.value];
+$('l1').textContent=t.dual?'Systolic (upper)':'Value ('+t.u+')';
+$('w2').hidden=!t.dual;$('v2').required=!!t.dual;
+}
+typeSel.addEventListener('change',function(){sel=typeSel.value;syncForm();render()});
+
+$('f').addEventListener('submit',function(e){
+e.preventDefault();
+var k=typeSel.value,t=T[k],v1=parseFloat($('v1').value),v2=parseFloat($('v2').value),ts=new Date($('when').value).getTime(),err=$('err');
+err.textContent='';
+if(isNaN(v1)||v1<t.lo||v1>t.hi){err.textContent='Enter a '+(t.dual?'systolic ':'')+t.n.toLowerCase()+' value between '+t.lo+' and '+t.hi+'.';return}
+if(t.dual&&(isNaN(v2)||v2<t.lo2||v2>t.hi2)){err.textContent='Enter a diastolic value between '+t.lo2+' and '+t.hi2+'.';return}
+if(isNaN(ts)){err.textContent='Choose a date and time.';return}
+data.push({id:Date.now()+Math.random(),type:k,v1:v1,v2:t.dual?v2:null,t:ts});
+save();sel=k;$('v1').value='';$('v2').value='';$('when').value=nowLocal();render();
+});
+
+function latest(k){var a=data.filter(function(r){return r.type===k}).sort(function(a,b){return b.t-a.t});return a[0]}
+
+function render(){
+var c=$('cards');c.innerHTML='';
+Object.keys(T).forEach(function(k){
+var r=latest(k),b=document.createElement('button');
+b.className='card';b.type='button';b.setAttribute('aria-pressed',k===sel);
+b.innerHTML='<div class="l">'+T[k].n+'</div><div class="v">'+(r?fmt(r):'–')+' <span class="u">'+T[k].u+'</span></div><div class="t">'+(r?when(r.t):'No readings yet')+'</div>';
+b.addEventListener('click',function(){sel=k;typeSel.value=k;syncForm();render()});
+c.appendChild(b);
+});
+chart();advice();hist();
+}
+
+function advise(k,r){
+var v=r.v1,w=r.v2,o={lvl:'ok',s:'',foods:'',limit:'',extra:''};
+var base='Fruit and vegetables of different colours, dal or pulses, whole grains (roti, brown rice, oats, ragi), curd, and a handful of nuts.';
+if(k==='hr'){
+if(v<40||v>120){o.lvl='alert';o.s='This is far outside the usual resting range (60–100 bpm). If you were resting, sit quietly and recheck. If it stays like this, or you feel dizzy, faint or have chest pain, tell an adult and get medical help.';return o}
+if(v>=60&&v<=100)o.s='In the usual resting range (60–100 bpm).';
+else{o.lvl='warn';o.s='A little outside the usual resting range. Exercise, stress, caffeine, fever and poor sleep all change heart rate, so recheck while resting.'}
+o.foods=base+' Drink water through the day. Banana, orange and coconut water are good everyday choices.';
+o.limit='Energy drinks, strong tea or coffee, and very salty or fried snacks.';
+}else if(k==='bp'){
+if(v>=180||w>=120||v<80||w<50){o.lvl='alert';o.s='This reading is far outside the usual range. Sit and rest for a few minutes, then recheck. If it stays like this, or you feel unwell, get medical help promptly.';return o}
+if(v>=140||w>=90){o.lvl='warn';o.s='Higher than the usual range. Recheck after resting for 5 minutes and show your readings to a doctor.'}
+else if(v<90||w<60){o.lvl='warn';o.s='Lower than the usual range. Recheck after sitting quietly, and tell an adult if you feel dizzy or faint.'}
+else o.s='In a broadly usual range. Healthy ranges for teenagers depend on age and height, so ask a doctor to read your numbers.';
+o.foods=base+' Banana, orange and leafy greens are good everyday choices.';
+o.limit='Extra salt, pickles, papad, chips, instant noodles, and fried or packaged snacks.';
+}else if(k==='glu'){
+if(v<54||v>300){o.lvl='alert';o.s='This reading is very low or very high and needs medical attention. Tell an adult right away.';return o}
+if(v<70){o.lvl='warn';o.s='Lower than usual. If you feel shaky, sweaty or confused, tell an adult right away. Otherwise recheck and ask a doctor.'}
+else if(v<=140)o.s='In the range most people see (fasting is usually under about 100, and under about 140 two hours after a meal). The right target depends on when you tested.';
+else if(v<=180){o.lvl='warn';o.s='A bit high unless you just ate. Recheck when fasting, and ask a doctor if it stays high.'}
+else{o.lvl='warn';o.s='High. Tell an adult and see a doctor soon.'}
+o.foods='Whole grains instead of refined ones (roti, brown rice, oats, ragi, millets), dal, sprouts and other pulses, plenty of vegetables, and protein such as egg, fish, paneer or curd.';
+o.limit='Sweet drinks, sweets, maida products and deep-fried snacks.';
+o.extra='If a doctor has already given you a meal plan, follow that one.';
+}else if(k==='wt'){
+var a=data.filter(function(x){return x.type==='wt'}).sort(function(p,q){return q.t-p.t});
+if(a.length>1){var d=Math.round((a[0].v1-a[1].v1)*10)/10;
+if(Math.abs(d)>=2){o.lvl='warn';o.s='Your weight is '+v+' kg, which is '+Math.abs(d)+' kg '+(d>0?'higher':'lower')+' than your previous reading. Check the scale, and if the change is unexplained, mention it to a doctor.'}
+else o.s='Your weight is '+v+' kg and is steady compared with your last reading.';
+}else o.s='Your weight is '+v+' kg. Add more readings to see a trend.';
+o.foods='Regular meals with a balanced plate: half vegetables and fruit, a quarter whole grains, and a quarter protein such as dal, egg, fish, paneer or chicken. Try not to skip meals.';
+o.limit='Sugary drinks and very oily packaged snacks.';
+o.extra='This page does not set weight or calorie goals. For growth or weight questions, talk to a doctor or dietitian.';
+}else if(k==='spo2'){
+if(v<90){o.lvl='alert';o.s='This is low. Get medical help promptly, especially if you are breathless.';return o}
+if(v<95){o.lvl='warn';o.s='Lower than usual (95–100% is typical). Warm your hands, keep still and recheck. If it stays low or you feel breathless, see a doctor.'}
+else o.s='In the usual range (95–100%). This kind of sensor is only a rough estimate.';
+o.foods='Food does not change oxygen levels quickly, but regular balanced meals support your blood and energy. Iron-rich foods such as spinach, dal, rajma and eggs, plus vitamin C fruit like guava, orange and amla, are good everyday choices.';
+}else if(k==='temp'){
+if(v>=39){o.lvl='alert';o.s='This is very high. Check with a proper thermometer and tell an adult. Get medical help if it is confirmed or you feel very unwell.';return o}
+if(v>=37.5){o.lvl='warn';o.s='Higher than a usual skin reading. A skin sensor is not a fever thermometer, so check with a proper one if you feel unwell.'}
+else if(v<33){o.lvl='warn';o.s='Lower than a usual skin reading. This happens in cold weather or when the sensor is not touching skin. Warm up and recheck.'}
+else o.s='In a usual range for skin temperature (about 33–37 °C). Skin reads lower than body temperature.';
+o.foods='Water, ORS or coconut water when you feel hot or unwell, plus light, easy foods such as khichdi, dal soup, curd rice and fruit.';
+}
+return o;
+}
+function advice(){
+var box=$('advice'),r=latest(sel);
+if(!r){box.innerHTML='';return}
+var o=advise(sel,r),col=o.lvl==='ok'?'var(--green)':o.lvl==='warn'?'var(--second)':'var(--warn)';
+var h='<h3>Food ideas for your '+T[sel].n.toLowerCase()+' reading</h3><p class="lvl" style="color:'+col+'">'+o.s+'</p>';
+if(o.lvl==='alert'){h+='<p>Please talk to an adult or a doctor about this reading before thinking about food.</p>'}
+else{
+if(o.foods)h+='<p><strong>Good choices:</strong> '+o.foods+'</p>';
+if(o.limit)h+='<p><strong>Go easy on:</strong> '+o.limit+'</p>';
+if(o.extra)h+='<p>'+o.extra+'</p>';
+h+='<p>Browse the recipes in Poshan Bandhab for dishes made with these ingredients.</p>';
+}
+h+='<p class="note">General healthy-eating ideas based on your latest reading, not a diet plan or medical advice. For a personal diet plan, ask a doctor or dietitian.</p>';
+box.innerHTML=h;
+}
+function chart(){
+var t=T[sel],box=$('chartbox');
+$('ct').textContent=t.n+' trend';
+var pts=data.filter(function(r){return r.type===sel}).sort(function(a,b){return a.t-b.t}).slice(-30);
+if(pts.length<2){box.innerHTML='<p class="empty">'+(pts.length?'Add one more reading to see a trend.':'No '+t.n.toLowerCase()+' readings yet. Add your first one above.')+'</p>';return}
+var W=600,H=220,L=44,R=12,Tp=12,B=28;
+var vals=pts.map(function(r){return r.v1});if(t.dual)pts.forEach(function(r){vals.push(r.v2)});
+var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);if(mn===mx){mn-=1;mx+=1}
+var pad=(mx-mn)*.15;mn-=pad;mx+=pad;
+function X(i){return L+i*(W-L-R)/(pts.length-1)}
+function Y(v){return Tp+(mx-v)*(H-Tp-B)/(mx-mn)}
+var g='';
+for(var i=0;i<4;i++){var v=mn+(mx-mn)*i/3,y=Y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(v*10)/10+'</text>'}
+function line(key,col){
+var p=pts.map(function(r,i){return X(i)+','+Y(r[key])}).join(' ');
+var d=pts.map(function(r,i){return '<circle cx="'+X(i)+'" cy="'+Y(r[key])+'" r="3.5" fill="'+col+'"/>'}).join('');
+return '<polyline points="'+p+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>'+d;
+}
+var body=line('v1','var(--green)')+(t.dual?line('v2','var(--second)'):'');
+var d1=new Date(pts[0].t).toLocaleDateString([], {day:'numeric',month:'short'}),d2=new Date(pts[pts.length-1].t).toLocaleDateString([], {day:'numeric',month:'short'});
+g+='<text x="'+L+'" y="'+(H-8)+'">'+d1+'</text><text x="'+(W-R)+'" y="'+(H-8)+'" text-anchor="end">'+d2+'</text>';
+box.innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+t.n+' trend chart">'+g+body+'</svg>'+(t.dual?'<div class="legend"><span><i style="background:var(--green)"></i>Systolic</span><span><i style="background:var(--second)"></i>Diastolic</span></div>':'<div class="legend"><span>Unit: '+t.u+'</span></div>');
+}
+
+function hist(){
+var ul=$('hist'),a=data.slice().sort(function(a,b){return b.t-a.t}).slice(0,50);
+if(!a.length){ul.innerHTML='<li class="empty" style="display:block">Nothing logged yet.</li>';return}
+ul.innerHTML='';
+a.forEach(function(r){
+var li=document.createElement('li');
+li.innerHTML='<div><strong>'+T[r.type].n+': '+fmt(r)+' '+T[r.type].u+'</strong><div class="m">'+when(r.t)+'</div></div>';
+var b=document.createElement('button');b.className='del';b.type='button';b.textContent='Delete';b.setAttribute('aria-label','Delete '+T[r.type].n+' reading from '+when(r.t));
+b.addEventListener('click',function(){data=data.filter(function(x){return x.id!==r.id});save();render()});
+li.appendChild(b);ul.appendChild(li);
+});
+}
+
+var dev=null,live=null;
+function setSt(m){$('bst').textContent=m}
+function showConn(on){$('conn').hidden=on;$('disc').hidden=!on}
+$('conn').addEventListener('click',async function(){
+if(!navigator.bluetooth){setSt('This browser can’t connect to Bluetooth devices. Use Chrome on Android and open the page over HTTPS, on its own and not inside another page.');return}
+try{
+setSt('Choose your device in the pairing window.');
+dev=await navigator.bluetooth.requestDevice({filters:[{services:['heart_rate']}]});
+dev.addEventListener('gattserverdisconnected',function(){setSt('Disconnected.');showConn(false)});
+var srv=await dev.gatt.connect();
+var svc=await srv.getPrimaryService('heart_rate');
+var ch=await svc.getCharacteristic('heart_rate_measurement');
+ch.addEventListener('characteristicvaluechanged',function(e){
+var v=e.target.value,f=v.getUint8(0),h=(f&1)?v.getUint16(1,true):v.getUint8(1);
+live=h;$('bpm').textContent=h;
+});
+await ch.startNotifications();
+setSt('Connected to '+(dev.name||'your device')+'. Keep still for a steady reading.');
+showConn(true);
+}catch(e){
+setSt(e&&e.name==='NotFoundError'?'No device chosen.':'Could not connect: '+(e&&e.message?e.message:'unknown error')+'.');
+}
+});
+$('disc').addEventListener('click',function(){if(dev&&dev.gatt&&dev.gatt.connected)dev.gatt.disconnect()});
+$('savelive').addEventListener('click',function(){
+if(live===null||live<20||live>250){setSt('No valid heart rate to save yet. Connect a device first.');return}
+data.push({id:Date.now()+Math.random(),type:'hr',v1:live,v2:null,t:Date.now()});
+save();sel='hr';typeSel.value='hr';syncForm();render();setSt('Saved '+live+' bpm to your history.');
+});
+var SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e',CHR='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+var ev={hr:null,spo:null,tmp:null},edev=null,port=null,reader=null,usbOn=false;
+function feed(line){
+var p=line.trim().split(',');if(p.length<3)return;
+var h=parseFloat(p[0]),s=parseFloat(p[1]),t=parseFloat(p[2]);
+ev.hr=(h>=20&&h<=250)?Math.round(h):null;
+ev.spo=(s>=50&&s<=100)?Math.round(s):null;
+ev.tmp=(t>=30&&t<=45)?Math.round(t*10)/10:null;
+$('bpm').textContent=ev.hr===null?'–':ev.hr;
+$('spo').textContent=ev.spo===null?'–':ev.spo;
+$('tmp').textContent=ev.tmp===null?'–':ev.tmp;
+live=ev.hr;
+}
+$('econn').addEventListener('click',async function(){
+if(edev&&edev.gatt.connected){edev.gatt.disconnect();return}
+if(!navigator.bluetooth){setSt('This browser can’t use Bluetooth. Use Chrome or Edge over HTTPS.');return}
+try{
+setSt('Choose PoshanVitals in the pairing window.');
+edev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'PoshanVitals'}],optionalServices:[SVC]});
+edev.addEventListener('gattserverdisconnected',function(){setSt('Poshan device disconnected.');$('econn').textContent='Connect Poshan device (Bluetooth)'});
+var srv=await edev.gatt.connect(),svc=await srv.getPrimaryService(SVC),ch=await svc.getCharacteristic(CHR),dec=new TextDecoder();
+ch.addEventListener('characteristicvaluechanged',function(e){feed(dec.decode(e.target.value))});
+await ch.startNotifications();
+$('econn').textContent='Disconnect Poshan device';
+setSt('Connected. Keep your finger still on the sensor.');
+}catch(e){setSt(e&&e.name==='NotFoundError'?'No device chosen.':'Could not connect: '+(e&&e.message?e.message:'unknown error')+'.')}
+});
+$('uconn').addEventListener('click',async function(){
+if(usbOn){usbOn=false;try{if(reader)await reader.cancel()}catch(e){}return}
+if(!navigator.serial){setSt('This browser can’t use USB serial. Use Chrome or Edge on a computer.');return}
+try{
+port=await navigator.serial.requestPort();
+await port.open({baudRate:115200});
+usbOn=true;$('uconn').textContent='Disconnect USB';setSt('USB connected. Keep your finger still on the sensor.');
+var dec=new TextDecoderStream();port.readable.pipeTo(dec.writable).catch(function(){});
+reader=dec.readable.getReader();var buf='';
+while(usbOn){var r=await reader.read();if(r.done)break;buf+=r.value;var i;while((i=buf.indexOf('\n'))>=0){feed(buf.slice(0,i));buf=buf.slice(i+1)}}
+}catch(e){setSt('USB error: '+(e&&e.message?e.message:'unknown error')+'.')}
+usbOn=false;try{if(reader)reader.releaseLock()}catch(e){}try{if(port)await port.close()}catch(e){}
+$('uconn').textContent='Connect by USB';
+});
+$('esave').addEventListener('click',function(){
+var n=0,t=Date.now();
+function add(k,v){if(v!==null){data.push({id:t+Math.random(),type:k,v1:v,v2:null,t:t});n++}}
+add('hr',ev.hr);add('spo2',ev.spo);add('temp',ev.tmp);
+if(!n){setSt('No valid readings to save yet. Connect the device and keep your finger still.');return}
+save();render();setSt('Saved '+n+' reading'+(n>1?'s':'')+' to your history.');
+});
+syncForm();render();
+})();
+</script>
+</body>
+</html>
